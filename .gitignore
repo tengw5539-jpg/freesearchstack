@@ -1,0 +1,18 @@
+# API Keys 与环境配置（绝不上传）
+.env
+.env.*
+!.env.example
+
+# Python / Node
+__pycache__/
+node_modules/
+.venv/
+uv.lock
+
+# 本地临时
+*.log
+.DS_Store
+Thumbs.db
+
+# Claude 本地状态
+.claude/

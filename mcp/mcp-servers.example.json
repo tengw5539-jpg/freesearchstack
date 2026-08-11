@@ -1,0 +1,66 @@
+# FreeSearchStack — Claude Code MCP 注册配置
+
+以下 JSON 是各搜索 MCP 的注册配置模板，填入 `~/.claude.json` 的顶层 `mcpServers`，或通过 `claude mcp add` 命令注册。**所有 Key 用占位符，请自行替换。**
+
+## 完整 mcpServers 示例
+
+```json
+{
+  "mcpServers": {
+    "cc-web": {
+      "type": "stdio",
+      "command": "cc-web-mcp",
+      "args": ["serve"],
+      "env": {}
+    },
+
+    "deepseek-search": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["<npm全局目录>/websearch-deepseek/dist/src/mcp.js"],
+      "env": {
+        "DEEPSEEK_API_KEY": "sk-YOUR_DEEPSEEK_KEY",
+        "WEBSEARCH_MODEL": "deepseek-v4-flash",
+        "WEBSEARCH_THINKING": "enabled"
+      }
+    },
+
+    "grok-search": {
+      "type": "stdio",
+      "command": "grok-search",
+      "args": [],
+      "env": {
+        "GROK_API_URL": "https://api.x.ai/v1",
+        "GROK_API_KEY": "xai-YOUR_GROK_KEY",
+        "GROK_MODEL": "grok-4.3",
+        "TAVILY_API_KEY": "tvly-YOUR_TAVILY_KEY",
+        "TAVILY_API_URL": "https://api.tavily.com",
+        "FIRECRAWL_API_KEY": "fc-YOUR_FIRECRAWL_KEY",
+        "HTTPS_PROXY": "http://127.0.0.1:7897",
+        "HTTP_PROXY": "http://127.0.0.1:7897"
+      }
+    }
+  }
+}
+```
+
+## 单命令注册方式
+
+```bash
+# CC-Web-MCP（需先 uv tool install --from "cc-web-mcp==0.1.10" --with "mcp<2.0" cc-web-mcp）
+claude mcp add cc-web --scope user --transport stdio -- "$(command -v cc-web-mcp)" serve
+
+# DeepSeek 搜索（node 直调 mcp.js，Windows 最稳）
+claude mcp add deepseek-search --scope user --transport stdio -- "$(command -v node)" "$(npm root -g)/websearch-deepseek/dist/src/mcp.js" \
+  --env DEEPSEEK_API_KEY=sk-xxx --env WEBSEARCH_MODEL=deepseek-v4-flash
+
+# Grok 搜索（需要 xAI key 或代理）
+claude mcp add grok-search --scope user --transport stdio -- "$(command -v grok-search)"
+```
+
+## 注意事项
+
+- **cc-web**: 安装时若报 `No module named 'mcp.server.fastmcp'`，是因为 mcp SDK 升到 2.x 移除了 fastmcp 子模块。修复：`uv tool install --from "cc-web-mcp==0.1.10" --with "mcp<2.0" cc-web-mcp`
+- **deepseek-search**: 用 `node <path>/mcp.js` 而非 npm 命令包装，避免 Windows 下 stdio 启动问题
+- **grok-search**: `api.x.ai` 国内直连不通，务必配 `HTTPS_PROXY`；`GROK_API_KEY` 无免费层需充值
+- 工具名中 `-` 会被 Claude Code 规范化为 `_`（如 `mcp__cc-web__web_search` → `mcp__cc_web__web_search`）
